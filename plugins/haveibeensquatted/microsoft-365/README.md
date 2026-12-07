@@ -7,7 +7,8 @@
 | `manifest.json` | App manifest 1.30 | App ID, developer, names, descriptions, icons |
 | `declarativeAgent.json` | Declarative agent 1.8 | Instructions, conversation starters, the one action |
 | `ai-plugin.json` | Plugin manifest 2.4 | `RemoteMCPServer` runtime for `https://mcp.haveibeensquatted.com/mcp` with dynamic tool discovery |
-| `color.png`, `outline.png` | | 192 px tile and 32 px outline |
+
+The folder also holds the app's two icons, a 192 px color tile and a 32 px outline, which `manifest.json` references.
 
 Tools are discovered at runtime, so each organization sees the tools its plan includes and a new tool needs no new package. Users sign in with their Have I Been Squatted account the first time a tool runs.
 
