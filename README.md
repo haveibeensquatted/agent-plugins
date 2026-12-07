@@ -73,19 +73,22 @@ One directory carries a manifest for every client. The OpenAI and Copilot files 
 plugins/haveibeensquatted/
   plugin.json                        Agent Plugins manifest; OpenAI listing fields under extensions.com.openai
   mcp.json                           Agent Plugins MCP config (type "streamable-http")
-  .claude-plugin/plugin.json         Claude Code manifest
+  .claude-plugin/plugin.json         Claude Code manifest; Anthropic directory icon and links
   .mcp.json                          Claude Code MCP config (type "http")
+  README.md                          Anthropic directory listing description
   assets/                            icon (256 px) and logo (1024 px)
   microsoft-365/appPackage/          Microsoft 365 app package: declarative agent with the MCP server as its action
 ```
 
-Shared fields must match across both pairs: name, version, description, MCP server names and URLs. `npm run check` enforces that, validates the Agent Plugins schemas, and checks that both marketplaces list every plugin. It also validates the Microsoft 365 package against Microsoft's schemas and store naming rules, and checks that its MCP URL matches `mcp.json`. CI also runs `claude plugin validate --strict` and installs the marketplace with the Codex and Copilot CLIs.
+Shared fields must match across both pairs: name, version, description, MCP server names and URLs. `npm run check` enforces that, validates the Agent Plugins schemas, and checks that both marketplaces list every plugin. It also checks the Anthropic directory listing: the plugin's `README.md` exists with at least 40 words, the Claude marketplace entry's description matches the manifest, and the support, privacy and terms links match the OpenAI listing. It also validates the Microsoft 365 package against Microsoft's schemas and store naming rules, and checks that its MCP URL matches `mcp.json`. CI also runs `claude plugin validate --strict` and installs the marketplace with the Codex and Copilot CLIs.
 
 ## Releasing
 
 Bump `version` in both `plugin.json` files together. Claude Code and Codex keep users on the installed version until it changes. The Microsoft 365 package has its own `version` in `manifest.json`, bumped for each store submission.
 
-The MCP server's tools ship from the server, not from this repository, so a tool change needs no release here. Release only when a manifest, asset or skill changes.
+The MCP server's tools ship from the server, not from this repository, so a tool change needs no release here. Release only when a manifest, asset, skill or listing changes.
+
+Two listings describe the plugin in full: the OpenAI `longDescription` and `defaultPrompt` in `plugin.json`, and Anthropic's directory listing, which is the plugin's `README.md`. Change them together. Anthropic's directory picks up new commits on the branch or tag its submission tracks, scans each one, and publishes a passing version according to the plugin's publish setting in the [developer portal](https://claude.ai/directory/manage).
 
 ## Support
 

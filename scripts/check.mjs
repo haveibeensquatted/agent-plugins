@@ -58,6 +58,21 @@ for (const name of plugins) {
   if ((ui.shortDescription ?? "").length > 30) fail(`${dir}: shortDescription over 30 chars`);
   if ((ui.defaultPrompt ?? []).some((p) => p.length > 128)) fail(`${dir}: a defaultPrompt is over 128 chars`);
 
+  // Anthropic's directory shows the plugin folder's README as the listing description and
+  // refuses one under 40 words, not counting code blocks. It reads the listing's icon and
+  // links from .claude-plugin/plugin.json; the links must match the OpenAI listing's.
+  const readme = join(root, dir, "README.md");
+  if (!existsSync(readme)) fail(`${dir}: README.md missing; Anthropic's directory lists it as the description`);
+  else {
+    const prose = readFileSync(readme, "utf8").replace(/```[\s\S]*?```/g, "");
+    if (prose.split(/\s+/).filter(Boolean).length < 40) fail(`${dir}/README.md: under 40 words outside code blocks`);
+  }
+  if (claude.icon && !existsSync(join(root, dir, claude.icon))) fail(`${dir}: icon ${claude.icon} not found`);
+  const links = { supportUrl: "supportURL", privacyPolicyUrl: "privacyPolicyURL", termsOfServiceUrl: "termsOfServiceURL" };
+  for (const [key, openai] of Object.entries(links)) {
+    if (claude[key] !== ui[openai]) fail(`${dir}: ${key} (${claude[key]}) differs from the OpenAI ${openai} (${ui[openai]})`);
+  }
+
   const hasPortableMcp = existsSync(join(root, dir, "mcp.json"));
   const hasClaudeMcp = existsSync(join(root, dir, ".mcp.json"));
   if (hasPortableMcp !== hasClaudeMcp) fail(`${dir}: mcp.json and .mcp.json must both exist or both be absent`);
@@ -128,6 +143,12 @@ const listed = (entries, source) =>
 const expected = plugins.map((n) => `${n}=./plugins/${n}`).sort().join(" ");
 if (listed(codex, (e) => e.source.path) !== expected) fail(".agents/plugins/marketplace.json does not list every plugin under plugins/");
 if (listed(claude, (e) => e.source) !== expected) fail(".claude-plugin/marketplace.json does not list every plugin under plugins/");
+// Claude Code and Copilot show the marketplace entry's description, so it must not drift from the manifest.
+for (const entry of claude) {
+  const file = `plugins/${entry.name}/.claude-plugin/plugin.json`;
+  if (existsSync(join(root, file)) && entry.description !== read(file).description)
+    fail(`.claude-plugin/marketplace.json: ${entry.name} description differs from ${file}`);
+}
 
 if (errors.length) {
   for (const e of errors) console.error(`✘ ${e}`);
