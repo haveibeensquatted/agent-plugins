@@ -74,6 +74,7 @@ plugins/haveibeensquatted/
   plugin.json                        Agent Plugins manifest; OpenAI listing fields under extensions.com.openai
   mcp.json                           Agent Plugins MCP config (type "streamable-http")
   .claude-plugin/plugin.json         Claude Code manifest; Anthropic directory icon and links
+  .claude-plugin/icon.png            Anthropic directory icon (1024 px copy of the logo)
   .mcp.json                          Claude Code MCP config (type "http")
   README.md                          Anthropic directory listing description
   assets/                            icon (256 px) and logo (1024 px)
