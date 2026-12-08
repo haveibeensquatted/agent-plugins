@@ -1,10 +1,10 @@
 // Checks what no single client's validator can: that each plugin's OpenAI/Copilot
 // manifest pair (plugin.json, mcp.json) and its Claude pair (.claude-plugin/plugin.json,
 // .mcp.json) describe the same plugin, and that both marketplaces list the same plugins.
-// A plugin's Microsoft 365 app package (microsoft-365/appPackage) is checked against
+// The Microsoft 365 app package (microsoft-365/appPackage) is checked against
 // Microsoft's schemas and the store rules its validators don't cover.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { join, normalize } from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import AjvDraft04 from "ajv-draft-04";
 import addFormats from "ajv-formats";
@@ -68,6 +68,16 @@ for (const name of plugins) {
     if (prose.split(/\s+/).filter(Boolean).length < 40) fail(`${dir}/README.md: under 40 words outside code blocks`);
   }
   if (claude.icon && !existsSync(join(root, dir, claude.icon))) fail(`${dir}: icon ${claude.icon} not found`);
+  // Anthropic's directory refuses a version whose plugin folder carries images or fonts
+  // that its review can't check, unless the plugin needs them. Keep the folder down to
+  // the one icon .claude-plugin/plugin.json names; other clients' manifests share it.
+  const binary = /\.(png|jpe?g|gif|webp|svg|ico|bmp|avif|woff2?|ttf|otf|eot)$/i;
+  const icon = claude.icon ? normalize(claude.icon) : null;
+  const files = readdirSync(join(root, dir), { recursive: true }).map(String);
+  for (const file of files.filter((f) => binary.test(f))) {
+    if (normalize(file) !== icon)
+      fail(`${dir}/${file}: image or font other than the Claude icon (${claude.icon}); Anthropic's directory refuses it`);
+  }
   const links = { supportUrl: "supportURL", privacyPolicyUrl: "privacyPolicyURL", termsOfServiceUrl: "termsOfServiceURL" };
   for (const [key, openai] of Object.entries(links)) {
     if (claude[key] !== ui[openai]) fail(`${dir}: ${key} (${claude[key]}) differs from the OpenAI ${openai} (${ui[openai]})`);
@@ -89,10 +99,11 @@ for (const name of plugins) {
       if (server.url !== other.url) fail(`${dir}: ${key} url differs`);
     }
   }
-
-  const m365 = `${dir}/microsoft-365/appPackage`;
-  if (existsSync(join(root, m365))) checkM365(m365, portable, hasPortableMcp ? read(`${dir}/mcp.json`) : null);
 }
+
+// The Microsoft 365 package lives outside plugins/ so its icons stay out of the folder
+// Anthropic's directory scans. It wraps the haveibeensquatted plugin's MCP server.
+checkM365("microsoft-365/appPackage", read("plugins/haveibeensquatted/plugin.json"), read("plugins/haveibeensquatted/mcp.json"));
 
 function checkM365(dir, portable, mcp) {
   const app = read(`${dir}/manifest.json`);

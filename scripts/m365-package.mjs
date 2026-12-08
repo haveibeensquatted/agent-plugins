@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
 
 const root = new URL("..", import.meta.url).pathname;
-const source = join(root, "plugins/haveibeensquatted/microsoft-365/appPackage");
+const source = join(root, "microsoft-365/appPackage");
 const manifest = JSON.parse(readFileSync(join(source, "manifest.json"), "utf8"));
 
 const entries = readdirSync(source)

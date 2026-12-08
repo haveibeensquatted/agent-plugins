@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "haveibeensquatted",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "description": "Analyze domains, hunt lookalikes, search certificate transparency and investigate infrastructure in Atlas; triage your organization's detections and alerts, send responses to its connected tools, and manage its domains, rules and takedowns.",
   "author": {
     "name": "Have I Been Squatted",
@@ -43,7 +43,7 @@
           "Analyze this suspicious domain and tell me whether it looks like phishing infrastructure"
         ],
         "brandColor": "#0A0A0A",
-        "composerIcon": "./assets/icon.png",
+        "composerIcon": "./assets/logo.png",
         "logo": "./assets/logo.png"
       }
     }

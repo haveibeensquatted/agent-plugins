@@ -31,7 +31,7 @@ copilot plugin marketplace add haveibeensquatted/agent-plugins
 copilot plugin install haveibeensquatted@haveibeensquatted
 ```
 
-**Microsoft 365 Copilot.** Once the listing is live, add **Have I Been Squatted** from the Agent Store in Copilot, or ask your Microsoft 365 admin to deploy it. It works in Copilot Chat without a Microsoft 365 Copilot license. To build and sideload the app package, see [`plugins/haveibeensquatted/microsoft-365`](plugins/haveibeensquatted/microsoft-365/README.md).
+**Microsoft 365 Copilot.** Once the listing is live, add **Have I Been Squatted** from the Agent Store in Copilot, or ask your Microsoft 365 admin to deploy it. It works in Copilot Chat without a Microsoft 365 Copilot license. To build and sideload the app package, see [`microsoft-365`](microsoft-365/README.md).
 
 **Any other MCP client.** Add `https://mcp.haveibeensquatted.com/mcp` as a remote (Streamable HTTP) server. It uses OAuth with dynamic client registration, so no client ID is needed.
 
@@ -74,14 +74,15 @@ plugins/haveibeensquatted/
   plugin.json                        Agent Plugins manifest; OpenAI listing fields under extensions.com.openai
   mcp.json                           Agent Plugins MCP config (type "streamable-http")
   .claude-plugin/plugin.json         Claude Code manifest; Anthropic directory icon and links
-  .claude-plugin/icon.png            Anthropic directory icon (1024 px copy of the logo)
   .mcp.json                          Claude Code MCP config (type "http")
   README.md                          Anthropic directory listing description
-  assets/                            icon (256 px) and logo (1024 px)
-  microsoft-365/appPackage/          Microsoft 365 app package: declarative agent with the MCP server as its action
+  assets/logo.png                    the plugin's only image (1024 px): Claude icon, OpenAI logo and composer icon
+microsoft-365/appPackage/            Microsoft 365 app package: declarative agent with the MCP server as its action
 ```
 
-Shared fields must match across both pairs: name, version, description, MCP server names and URLs. `npm run check` enforces that, validates the Agent Plugins schemas, and checks that both marketplaces list every plugin. It also checks the Anthropic directory listing: the plugin's `README.md` exists with at least 40 words, the Claude marketplace entry's description matches the manifest, and the support, privacy and terms links match the OpenAI listing. It also validates the Microsoft 365 package against Microsoft's schemas and store naming rules, and checks that its MCP URL matches `mcp.json`. CI also runs `claude plugin validate --strict` and installs the marketplace with the Codex and Copilot CLIs.
+Keep images and fonts out of `plugins/haveibeensquatted` other than `assets/logo.png`. Anthropic's directory scans that folder and refuses a version with images or fonts that the Claude plugin doesn't use. That is why the Microsoft 365 package, with its own icons, sits at the repository root.
+
+Shared fields must match across both pairs: name, version, description, MCP server names and URLs. `npm run check` enforces that, validates the Agent Plugins schemas, and checks that both marketplaces list every plugin. It also checks the Anthropic directory listing: the plugin's `README.md` exists with at least 40 words, the Claude marketplace entry's description matches the manifest, the support, privacy and terms links match the OpenAI listing, and the plugin folder holds no image or font other than the Claude icon. It also validates the Microsoft 365 package against Microsoft's schemas and store naming rules, and checks that its MCP URL matches `mcp.json`. CI also runs `claude plugin validate --strict` and installs the marketplace with the Codex and Copilot CLIs.
 
 ## Releasing
 
